@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1240" viewBox="0 0 1800 1240">
+<defs>
+ <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#52708b"/></marker>
+ <marker id="greenArrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#138a72"/></marker>
+ <style>
+ text{font-family:Segoe UI,Arial,sans-serif;fill:#17324d}.title{font-size:30px;font-weight:700}.sub{font-size:15px;fill:#526b82}.h{font-size:18px;font-weight:700}.label{font-size:14px}.small{font-size:12px;fill:#526b82}.tiny{font-size:11px;fill:#526b82}.box{fill:#fff;stroke:#9ab0c4;stroke-width:1.5}.azure{fill:#f1f8ff;stroke:#5b9bd5;stroke-width:2}.green{fill:#ecf8f4;stroke:#56a88f;stroke-width:1.5}.amber{fill:#fff7e8;stroke:#dfa43c;stroke-width:1.5}.muted{fill:#f4f6f8;stroke:#b5c1cc;stroke-width:1.5;stroke-dasharray:7 5}.line{fill:none;stroke:#52708b;stroke-width:2.2;marker-end:url(#arrow)}.flow{fill:none;stroke:#138a72;stroke-width:3;marker-end:url(#greenArrow)}.dashed{fill:none;stroke:#9aa9b7;stroke-width:2;stroke-dasharray:7 6;marker-end:url(#arrow)}
+ </style>
+</defs>
+<rect width="1800" height="1240" fill="#f7f9fc"/>
+<text x="60" y="58" class="title">Azure VM Scale Set Web Tier — Terraform Architecture</text>
+<text x="60" y="88" class="sub">East Asia • Resource group: rg-tf-project01 • Ubuntu 20.04 Gen2 • Standard_D2s_v4 • Zone 1</text>
+<!-- resource group boundary -->
+<rect x="45" y="120" width="1710" height="1000" rx="18" fill="#fbfdff" stroke="#7fa2bf" stroke-width="2"/>
+<text x="70" y="153" class="h">Azure subscription resources · RG-TF-PROJECT01</text>
+<!-- internet -->
+<rect x="82" y="205" width="190" height="100" rx="14" class="box"/>
+<circle cx="126" cy="254" r="23" fill="#e7f2fc" stroke="#5b9bd5" stroke-width="2"/><path d="M106 254h40M126 231c-12 12-12 34 0 46m0-46c12 12 12 34 0 46M105 245h42M105 263h42" fill="none" stroke="#5b9bd5" stroke-width="1.5"/>
+<text x="160" y="246" class="h">Internet</text><text x="160" y="271" class="small">Client traffic</text>
+<!-- public ip -->
+<rect x="330" y="195" width="255" height="120" rx="12" class="azure"/>
+<text x="350" y="224" class="h">Load Balancer Public IP</text><text x="350" y="250" class="label">lb-public-ip-project01</text><text x="350" y="273" class="small">Static • zones 1, 2, 3</text><text x="350" y="295" class="small">DNS label: rg-tf-project01-warm-lamb</text>
+<!-- lb -->
+<rect x="650" y="180" width="355" height="175" rx="14" class="azure"/>
+<text x="675" y="211" class="h">Azure Load Balancer</text><text x="675" y="237" class="label">lb-project01 • frontend-ip-config</text><text x="675" y="263" class="label">Rule: TCP 80 → backend port 80</text><text x="675" y="287" class="label">HTTP probe: GET / • every 10 sec</text><text x="675" y="322" class="small">Frontend uses the static public IP</text>
+<!-- backend pool -->
+<rect x="1080" y="212" width="275" height="105" rx="12" class="green"/>
+<text x="1100" y="242" class="h">Backend address pool</text><text x="1100" y="268" class="label">lb-backend-pool-project01</text><text x="1100" y="292" class="small">Referenced by VMSS + NIC associations</text>
+<path d="M272 255H330" class="flow"/><path d="M585 255H650" class="flow"/><path d="M1005 255H1080" class="flow"/>
+<!-- VNet -->
+<rect x="105" y="390" width="1540" height="590" rx="18" fill="#f2f8fd" stroke="#4d91c6" stroke-width="2.3"/>
+<text x="135" y="426" class="h">Virtual network: vnet_tf_project01-eastasia</text><text x="135" y="450" class="small">Address space 10.2.0.0/16</text>
+<!-- subnet1 -->
+<rect x="140" y="478" width="1000" height="440" rx="15" fill="#ffffff" stroke="#78a8d0" stroke-width="2"/>
+<text x="165" y="511" class="h">Subnet 01 · subnet-vnet_project01-eastasia-01</text><text x="165" y="535" class="small">10.2.1.0/26 • NSG attached</text>
+<!-- nsg -->
+<rect x="172" y="570" width="245" height="205" rx="12" class="amber"/>
+<text x="192" y="600" class="h">Network Security Group</text><text x="192" y="625" class="label">nsg-tf_project_01</text><line x1="192" y1="640" x2="395" y2="640" stroke="#e5c98d"/><text x="192" y="666" class="label">Inbound allow • TCP 80</text><text x="192" y="691" class="label">Inbound allow • TCP 443</text><text x="192" y="716" class="label">Inbound allow • TCP 22</text><text x="192" y="750" class="small">All sources: * (any)</text>
+<!-- vmss boundary -->
+<rect x="455" y="558" width="650" height="330" rx="18" fill="#f5fbf8" stroke="#42a184" stroke-width="2.5"/>
+<text x="480" y="591" class="h">Orchestrated VM Scale Set · vmss-project01</text><text x="480" y="615" class="small">2 instances • Standard_D2s_v4 • Linux • zone 1 • Ubuntu 20.04 Gen2</text>
+<!-- members -->
+<rect x="485" y="650" width="275" height="185" rx="12" class="green"/>
+<text x="505" y="680" class="h">Instance 1</text><text x="505" y="705" class="label">vmss-project01_71b0e9f0</text><text x="505" y="729" class="small">NIC: vmss-nic-08d3ef02</text><text x="505" y="750" class="small">Private IP: 10.2.1.4</text><text x="505" y="773" class="small">OS disk: 30 GB Standard_LRS</text><text x="505" y="796" class="small">Apache + PHP app bootstrap</text><text x="505" y="818" class="tiny">SSH key login • boot diagnostics</text>
+<rect x="790" y="650" width="285" height="185" rx="12" class="green"/>
+<text x="810" y="680" class="h">Instance 2</text><text x="810" y="705" class="label">vmss-project01_78c6789b</text><text x="810" y="729" class="small">NIC: vmss-nic-d944b0ba</text><text x="810" y="750" class="small">Private IP: 10.2.1.5</text><text x="810" y="773" class="small">OS disk: 30 GB Standard_LRS</text><text x="810" y="796" class="small">Apache + PHP app bootstrap</text><text x="810" y="818" class="tiny">SSH key login • boot diagnostics</text>
+<!-- backend lines -->
+<path d="M1215 317V365H1120V622H1070V650" class="flow"/><path d="M1180 365H620V650" class="flow"/>
+<text x="1175" y="403" class="small">HTTP backend traffic to healthy instances</text>
+<!-- subnet 2 -->
+<rect x="1180" y="478" width="425" height="230" rx="15" class="muted"/>
+<text x="1205" y="512" class="h">Subnet 02 · subnet-vnet_project01-eastasia-02</text><text x="1205" y="538" class="small">10.2.2.0/26</text><text x="1205" y="577" class="label">No workload or NSG association</text><text x="1205" y="603" class="small">shown in this Terraform configuration</text>
+<!-- nat -->
+<rect x="1180" y="754" width="425" height="150" rx="14" class="amber"/>
+<text x="1205" y="785" class="h">NAT Gateway · nat-gateway-project01</text><text x="1205" y="812" class="label">Public IP: nat-gateway-public-ip-project01</text><text x="1205" y="837" class="small">Zone 1 • idle timeout 10 minutes</text><text x="1205" y="866" class="small">Public IP association exists; subnet association not shown</text>
+<path d="M1392 708V754" class="dashed"/>
+<!-- disk inventory -->
+<rect x="140" y="1005" width="665" height="80" rx="12" class="box"/>
+<text x="165" y="1037" class="h">Managed OS disks</text><text x="165" y="1062" class="small">Two 30 GB Standard_LRS disks • Ubuntu image based • zone 1</text>
+<path d="M620 888V970H470V1005" class="line"/><path d="M900 835V955H650V1005" class="line"/>
+<!-- legend / caveat -->
+<rect x="850" y="1005" width="755" height="80" rx="12" fill="#fff" stroke="#dfa43c" stroke-width="1.5"/>
+<text x="875" y="1036" class="h">Configuration notes</text><text x="875" y="1061" class="small">The Terraform references the LB backend pool by ID; its pool resource block is not included in the pasted text.</text><text x="875" y="1081" class="small">NAT Gateway is associated with its public IP, but no subnet-to-NAT association is shown.</text>
+<text x="60" y="1170" class="small">Diagram derived from the pasted Terraform. The VMSS boundary contains the two explicit Linux VM instances attached through virtual_machine_scale_set_id.</text>
+<g transform="translate(60 1205)"><path d="M0 0H55" class="flow"/><text x="68" y="5" class="small">Data / request flow</text><path d="M250 0H305" class="dashed"/><text x="318" y="5" class="small">Resource relationship or configuration gap</text></g>
+</svg>
