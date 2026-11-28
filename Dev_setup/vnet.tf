@@ -171,6 +171,12 @@ resource "azurerm_nat_gateway" "nat_gateway_project01" {
     zones              = ["1"]
 }
 
+#associate the NAT gateway with the subnet1
+resource "azurerm_subnet_nat_gateway_association" "subnet1_nat_gateway_association" {
+  subnet_id      = azurerm_subnet.subnet1_project01.id
+  nat_gateway_id = azurerm_nat_gateway.nat_gateway_project01.id
+}
+
 #associate the NAT gateway with the public IP address
 resource "azurerm_nat_gateway_public_ip_association" "nat_gateway_public_ip_association_project01" {
     nat_gateway_id     = azurerm_nat_gateway.nat_gateway_project01.id
